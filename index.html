@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>For Luyanda</title>
+<style>html,body{margin:0;height:100%;background:#12040a;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
+<body>
+<!-- The pages load inside this frame. The music lives out here, so it keeps playing when the page changes. -->
+<audio id="bgm" src="assets/music.mp3" loop preload="auto"></audio>
+<iframe id="f" title="For Luyanda" allow="autoplay; fullscreen"></iframe>
+<script>
+(function () {
+  'use strict';
+  var f = document.getElementById('f'), a = document.getElementById('bgm'), started = false, ducked = false;
+  f.src = 'welcome.html' + location.search; /* always begin at the first page */
+  function sync() {
+    if (started && !ducked) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } else a.pause();
+  }
+  addEventListener('pageshow', function () { started = false; ducked = false; a.pause(); a.currentTime = 0; });
+  /* Messages from the pages: start the music, or keep it quiet while the video has sound. */
+  addEventListener('message', function (e) {
+    if (e.source !== f.contentWindow) return;
+    var d = e.data; if (!d || d.src !== 'luyanda') return;
+    if (d.type === 'music-start') { if (!started) { a.currentTime = 0; started = true; } sync(); }
+    else if (d.type === 'music-reset') { started = false; ducked = false; a.pause(); a.currentTime = 0; }
+    else if (d.type === 'duck') { ducked = !!d.value; sync(); }
+  });
+})();
+</script></body></html>
